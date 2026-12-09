@@ -133,16 +133,13 @@ test("server-renders the short academic homepage", async () => {
     /<strong>Research Interests:<\/strong> Causal Inference, Experimental Design/,
   );
   assert.match(html, /<section id="bio">/);
-  const bio = sliceBetween(html, '<section id="bio">', '<section id="upcoming">');
+  const bio = sliceBetween(html, '<section id="bio">', '<section id="news">');
   assert.match(bio, /Kentaro is my given name and\s+Kawato is my family name/);
   assert.match(bio, /<span class="plain-pronunciation">ken-tah-roh<\/span>/);
   assert.match(bio, /<span class="plain-pronunciation">kah-wah-toh<\/span>/);
   assert.match(bio, /Ken,/);
   assert.doesNotMatch(bio, /Thank you for visiting my homepage/);
-  const upcoming = sliceBetween(html, '<section id="upcoming">', '<section id="news">');
-  assert.match(upcoming, /Dec\. 4, 2026/);
-  assert.match(upcoming, />LMU-Todai Econometrics Workshop<\/a>\. Germany, Munich\./);
-  assert.ok(upcoming.includes("https://www.stat.lmu.de/stat-econ/en/latest-news/events-overview/event/lmu-todai-workshop-f58fb630.html"));
+  assert.doesNotMatch(html, /<section id="upcoming">/);
   assert.match(html, /<section id="news">/);
   const newsSection = sliceBetween(html, '<section id="news">', '<section id="contact">');
   assert.match(newsSection, /Two new papers on arXiv/);
@@ -384,10 +381,8 @@ test("server-renders the CV page with education, awards, and presentations", asy
     /Japanese Joint Statistical Meeting 2026[\s\S]{0,400}<span class="plain-translation" lang="ja">2026年度統計関連学会連合大会<\/span>/,
   );
   assert.doesNotMatch(talks, /Scheduled/);
-  const upcomingHeading = talks.indexOf("<h3>Upcoming</h3>");
-  assert.ok(upcomingHeading >= 0, "CV should have an Upcoming heading");
-  assert.ok(upcomingHeading < talks.indexOf("LMU-Todai Econometrics Workshop"));
-  assert.ok(talks.indexOf("LMU-Todai Econometrics Workshop") < talks.indexOf("<h3>Past</h3>"));
+  assert.doesNotMatch(talks, /<h3>Upcoming<\/h3>/);
+  assert.match(talks, /LMU-Todai Econometrics Workshop<\/a>, December 4, 2026\./);
   assert.doesNotMatch(html, /コンペティション\(1\)|14:00(?:–|&ndash;)14:20/);
   for (const eventUrl of [
     "https://pub.confit.atlas.jp/ja/event/jfssa2026/session/t2K1Gt85",
@@ -420,16 +415,15 @@ test("server-renders the CV page with education, awards, and presentations", asy
   );
 });
 
-test("server-renders the presentations page with upcoming and past talks", async () => {
+test("server-renders the presentations page with nine past talks", async () => {
   const html = await renderOk("/presentations");
   assertSharedChrome(html, "/presentations/");
   assert.match(html, /<title>Presentations \| Kentaro Kawato<\/title>/);
   assert.ok(html.includes(`<link rel="canonical" href="${publicSiteUrl}/presentations/"`));
-  const upcoming = sliceBetween(html, '<section id="upcoming">', '<section id="past">');
-  assert.match(upcoming, /LMU-Todai Econometrics Workshop<\/a>, December 4, 2026\. Germany, Munich\./);
+  assert.doesNotMatch(html, /<section id="upcoming">/);
   const past = sliceBetween(html, '<section id="past">', "</article>");
-  assert.equal(past.match(/<li>/g)?.length, 8);
-  assert.doesNotMatch(past, /December 4, 2026/);
+  assert.equal(past.match(/<li>/g)?.length, 9);
+  assert.match(past, /LMU-Todai Econometrics Workshop<\/a>, December 4, 2026\. Germany, Munich\./);
   assert.match(past, /20th Spring Meeting of the Japan Statistical Society<\/a>, Poster Session, March 2026\. Japan, Kyoto\./);
   assert.match(past, /<span class="plain-translation" lang="ja">関西計量経済学研究会<\/span>/);
 });

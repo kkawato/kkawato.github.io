@@ -361,7 +361,6 @@ export const presentations: Presentation[] = [
     date: "December 4, 2026",
     shortDate: "Dec. 4, 2026",
     location: "Germany, Munich",
-    upcoming: true,
   },
   {
     title: "Japanese Joint Statistical Meeting 2026",
