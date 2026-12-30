@@ -104,6 +104,7 @@ const personSchema = {
     "https://sites.google.com/view/kentaro-kawato",
     contact.googleScholar,
     contact.x,
+    "https://arxiv.org/abs/2612.46374",
     "https://arxiv.org/abs/2611.30599",
     "https://arxiv.org/abs/2611.30595",
     "https://arxiv.org/abs/2605.02414",

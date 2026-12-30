@@ -64,6 +64,8 @@ export type Paper = {
   coauthors: Person[];
   year: string;
   status: string;
+  // Shown as "Submitted" after the status.
+  submitted?: boolean;
   links: PaperLink[];
   previousTitle?: string;
   awards?: string[];
@@ -77,6 +79,47 @@ export type Paper = {
 // (the last entry is 1), following the author's chosen order.
 // Keywords follow the keyword line of each paper (capitalization unified).
 export const workingPapers: Paper[] = [
+  {
+    id: "program-take-up",
+    title:
+      "Complementarity in Program Take-Up: Marginal Treatment Effects in 2×2 Factorial Experiments with Noncompliance",
+    coauthors: [],
+    year: "2026",
+    status: "arXiv:2612.46374",
+    links: [
+      { label: "arXiv", href: "https://arxiv.org/abs/2612.46374" },
+      { label: "PDF", href: "https://arxiv.org/pdf/2612.46374" },
+    ],
+    keywords: [
+      "Factorial experiments",
+      "Noncompliance",
+      "Complementarity",
+      "Marginal treatment effects",
+      "Policy-relevant treatment effects",
+      "Roy model",
+    ],
+    summary: [
+      <>
+        Studies 2×2 factorial experiments in which participants are randomly
+        offered nothing, one of two treatments, or both, and may decline what
+        they are offered.
+      </>,
+      <>
+        Adds a complementarity term to a Roy model of choice and shows that,
+        when this term is nonnegative for all participants or nonpositive for
+        all participants, take-up alone reveals its sign whenever offering one
+        treatment changes the take-up of the other, and determines or bounds
+        the part of joint take-up that is due to complementarity.
+      </>,
+      <>
+        Uses marginal treatment effects, under a parametric model of choice and
+        separable mean outcomes, to obtain the effects of using both treatments
+        on the participants who use both and the interaction effect, and to
+        compare subsidies for one treatment, the other, and their joint use.
+      </>,
+    ],
+    note: "Replication code forthcoming.",
+  },
   {
     id: "experiment-measure",
     title:
@@ -158,6 +201,7 @@ export const workingPapers: Paper[] = [
     coauthors: [people.shoseiSakaguchi],
     year: "2026",
     status: "arXiv:2605.02414",
+    submitted: true,
     previousTitle: "Prior-Free Sample Size Design for Test-and-Roll Experiments",
     links: [
       { label: "arXiv", href: "https://arxiv.org/abs/2605.02414" },
@@ -203,6 +247,7 @@ export const workingPapers: Paper[] = [
     coauthors: [],
     year: "2025",
     status: "arXiv:2512.09337",
+    submitted: true,
     links: [
       { label: "arXiv", href: "https://arxiv.org/abs/2512.09337" },
       { label: "PDF", href: "https://arxiv.org/pdf/2512.09337" },
@@ -261,6 +306,17 @@ export const workingPapers: Paper[] = [
 export type NewsItem = { date: string; body: ReactNode };
 
 export const news: NewsItem[] = [
+  {
+    date: "Dec. 2026",
+    body: (
+      <>
+        New paper on arXiv:{" "}
+        <a href="/research/#program-take-up">
+          &ldquo;Complementarity in Program Take-Up.&rdquo;
+        </a>
+      </>
+    ),
+  },
   {
     date: "Nov. 2026",
     body: (
@@ -355,6 +411,15 @@ export type Presentation = {
 };
 
 export const presentations: Presentation[] = [
+  {
+    title: "Japan Econometrics Study Group",
+    href: "https://sites.google.com/view/japan-econometrics/",
+    date: "January 9, 2027",
+    shortDate: "Jan. 9, 2027",
+    location: "Japan, Tokyo",
+    japanese: "2026年度日本計量経済学研究会",
+    upcoming: true,
+  },
   {
     title: "LMU-Todai Econometrics Workshop",
     href: "https://www.stat.lmu.de/stat-econ/en/latest-news/events-overview/event/lmu-todai-workshop-f58fb630.html",

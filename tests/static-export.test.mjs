@@ -30,7 +30,7 @@ test("exports a complete GitHub Pages artifact", async () => {
   assert.ok(talks.includes(`<link rel="canonical" href="${publicSiteUrl}/presentations/"`));
   assert.ok(awards.includes(`<link rel="canonical" href="${publicSiteUrl}/awards/"`));
   assert.match(research, /<ol class="plain-publication-list" reversed="">/);
-  assert.match(research, /<span class="plain-paper-number">5\. <\/span>/);
+  assert.match(research, /<span class="plain-paper-number">6\. <\/span>/);
   assert.match(cv, /<ol class="numbered-list" reversed="">/);
   assert.match(cv, /<ol class="numbered-list">/);
 

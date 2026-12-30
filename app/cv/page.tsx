@@ -50,6 +50,7 @@ function CvPaper({ paper }: { paper: Paper }) {
       {paperAuthors(paper.coauthors)} ({paper.year}). &ldquo;
       <a href={`/research/#${paper.id}`}>{paper.title}</a>
       .&rdquo; {paper.status}.
+      {paper.submitted ? " Submitted." : null}
       {paper.previousTitle ? (
         <> Previously circulated as &ldquo;{paper.previousTitle}.&rdquo;</>
       ) : null}
@@ -79,7 +80,7 @@ export default function CvPage() {
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a href="/">{siteUrl.replace(/^https?:\/\//, "")}</a>
             </p>
-            <p className="plain-cv-updated">Last updated: November 2026</p>
+            <p className="plain-cv-updated">Last updated: December 2026</p>
           </section>
 
           <section id="education">

@@ -37,14 +37,16 @@ async function render(path = "/") {
 }
 
 const paperUrls = [
+  "https://arxiv.org/abs/2612.46374",
   "https://arxiv.org/abs/2611.30599",
   "https://arxiv.org/abs/2611.30595",
   "https://arxiv.org/abs/2605.02414",
   "https://arxiv.org/abs/2512.09337",
 ];
 
-// Listed top to bottom and numbered from the bottom (5 down to 1).
+// Listed top to bottom and numbered from the bottom (6 down to 1).
 const paperTitles = [
+  "Complementarity in Program Take-Up: Marginal Treatment Effects in 2×2 Factorial Experiments with Noncompliance",
   "What Should an Experiment Measure? Combining a Short-Term Experiment with Confounded Observational Data to Identify Long-Term Treatment Effects",
   "Adaptive Experiments with Observational Data: Efficient Experimental Design and Asymptotic Time-Uniform Inference for Long-Term Treatment Effects",
   "How Much to Experiment? Admissible Sample Sizes in Test-and-Roll Experiments",
@@ -133,23 +135,28 @@ test("server-renders the short academic homepage", async () => {
     /<strong>Research Interests:<\/strong> Causal Inference, Experimental Design/,
   );
   assert.match(html, /<section id="bio">/);
-  const bio = sliceBetween(html, '<section id="bio">', '<section id="news">');
+  const bio = sliceBetween(html, '<section id="bio">', '<section id="upcoming">');
   assert.match(bio, /Kentaro is my given name and\s+Kawato is my family name/);
   assert.match(bio, /<span class="plain-pronunciation">ken-tah-roh<\/span>/);
   assert.match(bio, /<span class="plain-pronunciation">kah-wah-toh<\/span>/);
   assert.match(bio, /Ken,/);
   assert.doesNotMatch(bio, /Thank you for visiting my homepage/);
-  assert.doesNotMatch(html, /<section id="upcoming">/);
+  const upcoming = sliceBetween(html, '<section id="upcoming">', '<section id="news">');
+  assert.match(upcoming, /Jan\. 9, 2027/);
+  assert.match(upcoming, />Japan Econometrics Study Group<\/a>\. Japan, Tokyo\./);
+  assert.ok(upcoming.includes("https://sites.google.com/view/japan-econometrics/"));
   assert.match(html, /<section id="news">/);
   const newsSection = sliceBetween(html, '<section id="news">', '<section id="contact">');
+  assert.match(newsSection, /New paper on arXiv/);
   assert.match(newsSection, /Two new papers on arXiv/);
   assert.ok(newsSection.includes('href="/research/#experiment-measure"'));
   assert.ok(newsSection.includes('href="/research/#adaptive-observational"'));
-  for (const id of ["test-and-roll", "balancing-mediation", "manifold-did"]) {
+  for (const id of ["program-take-up", "test-and-roll", "balancing-mediation", "manifold-did"]) {
     assert.ok(newsSection.includes(`href="/research/#${id}"`), `news link to ${id}`);
   }
   assert.doesNotMatch(newsSection, /&rdquo;<\/a>\.|”<\/a>\./);
   for (const [id, label] of [
+    ["program-take-up", "“Complementarity in Program Take-Up.”"],
     ["experiment-measure", "“What Should an Experiment Measure?”"],
     ["adaptive-observational", "“Adaptive Experiments with Observational Data.”"],
     ["test-and-roll", "“How Much to Experiment?”"],
@@ -224,21 +231,21 @@ test("server-renders the research page with current arXiv records", async () => 
   // Each summary is folded under a "Summary" toggle, closed by default.
   assert.equal(
     html.match(/<details class="plain-paper-details"><summary>Summary<\/summary><ul class="plain-paper-summary">/g)?.length,
-    5,
+    6,
   );
   assert.doesNotMatch(html, /<details[^>]* open/);
-  assert.equal(html.match(/<li id="[^"]+" class="plain-paper">/g)?.length, 5);
-  assert.equal(html.match(/<ul class="plain-paper-summary">/g)?.length, 5);
+  assert.equal(html.match(/<li id="[^"]+" class="plain-paper">/g)?.length, 6);
+  assert.equal(html.match(/<ul class="plain-paper-summary">/g)?.length, 6);
   const summaryCounts = html
     .split('class="plain-paper-summary"')
     .slice(1)
     .map((block) => block.slice(0, block.indexOf("</ul>")).match(/<li>/g)?.length);
-  // experiment-measure, adaptive, test-and-roll, balancing, manifold
-  assert.deepEqual(summaryCounts, [2, 2, 3, 2, 1]);
+  // program-take-up, experiment-measure, adaptive, test-and-roll, balancing, manifold
+  assert.deepEqual(summaryCounts, [3, 2, 2, 3, 2, 1]);
   assert.doesNotMatch(html, /Dormant Papers|dormant-papers/);
   const workingSection = sliceBetween(html, '<section id="working-papers">', "</article>");
   assert.match(workingSection, /<ol class="plain-publication-list" reversed="">/);
-  const order = ["experiment-measure", "adaptive-observational", "test-and-roll", "balancing-mediation", "manifold-did"];
+  const order = ["program-take-up", "experiment-measure", "adaptive-observational", "test-and-roll", "balancing-mediation", "manifold-did"];
   const positions = order.map((id) => workingSection.indexOf(`id="${id}"`));
   assert.ok(positions.every((pos, i) => pos >= 0 && (i === 0 || pos > positions[i - 1])), "paper order");
   order.forEach((id, i) => {
@@ -246,6 +253,10 @@ test("server-renders the research page with current arXiv records", async () => 
     assert.ok(entry.includes(`<span class="plain-paper-number">${order.length - i}. </span>`), `number for ${id}`);
   });
   const expectedPapers = {
+    "program-take-up": {
+      keywords: "Factorial experiments, Noncompliance, Complementarity, Marginal treatment effects, Policy-relevant treatment effects, Roy model",
+      summary: ["may decline what they are offered", "take-up alone reveals its sign", "compare subsidies for one treatment, the other, and their joint use"],
+    },
     "experiment-measure": {
       keywords: "Long-term treatment effects, Data combination, Experimental design, Measurement error, Proxy, Inverse problem",
       summary: ["Asks what a short-term experiment should measure", "but not a detailed measurement that would remove confounding", "should (1) collect the same coarse measurement", "(2) measure the characteristics", "and (3) distinguish", "this detailed measurement"],
@@ -281,6 +292,7 @@ test("server-renders the research page with current arXiv records", async () => 
   const supplementNote = "Supplementary material and replication code forthcoming.";
   const codeNote = "Replication code forthcoming.";
   for (const [id, note] of [
+    ["program-take-up", codeNote],
     ["experiment-measure", supplementNote],
     ["adaptive-observational", supplementNote],
     ["test-and-roll", codeNote],
@@ -299,7 +311,13 @@ test("server-renders the research page with current arXiv records", async () => 
     sliceBetween(html, 'id="manifold-did"', "</p></li>"),
     /plain-paper-note/,
   );
-  assert.equal(html.match(/<strong>Keywords:<\/strong>/g)?.length, 5);
+  assert.equal(html.match(/<strong>Keywords:<\/strong>/g)?.length, 6);
+
+  // Only these two papers are marked as submitted.
+  for (const id of order) {
+    const meta = sliceBetween(sliceBetween(html, `id="${id}"`, "</p></li>"), 'class="plain-paper-meta"', "</p>");
+    assert.equal(meta.includes(". Submitted"), ["test-and-roll", "balancing-mediation"].includes(id), `submitted label for ${id}`);
+  }
 
   const testAndRoll = sliceBetween(html, 'id="test-and-roll"', 'class="plain-paper-links"');
   assert.match(testAndRoll, /href="https:\/\/sites\.google\.com\/view\/shoseisakaguchi\/"[^>]*>Shosei Sakaguchi<\/a>/);
@@ -354,7 +372,7 @@ test("server-renders the CV page with education, awards, and presentations", asy
   assert.doesNotMatch(papers, /Dormant Papers/);
   assert.match(papers, /<ol class="numbered-list" reversed="">/);
   assert.equal(papers.match(/<ol /g)?.length, 1);
-  assert.equal(papers.match(/<li>/g)?.length, 5);
+  assert.equal(papers.match(/<li>/g)?.length, 6);
   const cvPositions = paperTitles.map((title) => papers.indexOf(title));
   assert.ok(cvPositions.every((pos, i) => i === 0 || pos > cvPositions[i - 1]), "CV paper order");
 
@@ -381,7 +399,9 @@ test("server-renders the CV page with education, awards, and presentations", asy
     /Japanese Joint Statistical Meeting 2026[\s\S]{0,400}<span class="plain-translation" lang="ja">2026年度統計関連学会連合大会<\/span>/,
   );
   assert.doesNotMatch(talks, /Scheduled/);
-  assert.doesNotMatch(talks, /<h3>Upcoming<\/h3>/);
+  const upcomingTalks = sliceBetween(talks, "<h3>Upcoming</h3>", "<h3>Past</h3>");
+  assert.match(upcomingTalks, /Japan Econometrics Study Group<\/a>, January 9, 2027\. Japan, Tokyo\./);
+  assert.doesNotMatch(upcomingTalks, /LMU-Todai Econometrics Workshop/);
   assert.match(talks, /LMU-Todai Econometrics Workshop<\/a>, December 4, 2026\./);
   assert.doesNotMatch(html, /コンペティション\(1\)|14:00(?:–|&ndash;)14:20/);
   for (const eventUrl of [
@@ -415,12 +435,14 @@ test("server-renders the CV page with education, awards, and presentations", asy
   );
 });
 
-test("server-renders the presentations page with nine past talks", async () => {
+test("server-renders the presentations page with upcoming and past talks", async () => {
   const html = await renderOk("/presentations");
   assertSharedChrome(html, "/presentations/");
   assert.match(html, /<title>Presentations \| Kentaro Kawato<\/title>/);
   assert.ok(html.includes(`<link rel="canonical" href="${publicSiteUrl}/presentations/"`));
-  assert.doesNotMatch(html, /<section id="upcoming">/);
+  const upcoming = sliceBetween(html, '<section id="upcoming">', '<section id="past">');
+  assert.match(upcoming, /Japan Econometrics Study Group<\/a>, January 9, 2027\. Japan, Tokyo\./);
+  assert.match(upcoming, /<span class="plain-translation" lang="ja">2026年度日本計量経済学研究会<\/span>/);
   const past = sliceBetween(html, '<section id="past">', "</article>");
   assert.equal(past.match(/<li>/g)?.length, 9);
   assert.match(past, /LMU-Todai Econometrics Workshop<\/a>, December 4, 2026\. Germany, Munich\./);

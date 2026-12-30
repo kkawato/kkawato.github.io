@@ -46,7 +46,7 @@ export function SiteHeader({ current }: { current: PageKey }) {
 export function SiteFooter() {
   return (
     <footer className="plain-footer">
-      <p>© 2026 Kentaro Kawato · Last updated November 2026</p>
+      <p>© 2026 Kentaro Kawato · Last updated December 2026</p>
     </footer>
   );
 }
@@ -111,6 +111,7 @@ export function PaperEntry({
       <PaperAuthors paper={paper} />
       <p className="plain-paper-meta">
         {paper.status}, {paper.year}
+        {paper.submitted ? ". Submitted" : null}
         {paper.previousTitle ? (
           <>
             . Previously circulated as &ldquo;{paper.previousTitle}.&rdquo;
